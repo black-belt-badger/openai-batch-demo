@@ -25,4 +25,6 @@ test-suite offline-cli
   hs-source-dirs: test
   main-is: Main.hs
   build-tool-depends: openai-batch-demo:batch-demo
-  build-depends: base, hspec, process
+  other-modules: Paths_openai_batch_demo
+  autogen-modules: Paths_openai_batch_demo
+  build-depends: base, directory, filepath, hspec, process, temporary
