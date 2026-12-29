@@ -1,0 +1,11 @@
+snapshot: lts-24.67
+compiler: ghc-9.10.3
+packages:
+  - .
+extra-deps:
+  - git: https://github.com/black-belt-badger/openai-batch-api.git
+    commit: 07131be26743432400d5ae3cfd5166606bfea2e4
+  - git: https://github.com/black-belt-badger/openai-responses-api.git
+    commit: 1219d52d39a02a5f7f91969345c560e2e65cdbac
+  - git: https://github.com/black-belt-badger/openai-batch-client.git
+    commit: 907c637fb5821283e615ac1b5963bf40ea64bda4
