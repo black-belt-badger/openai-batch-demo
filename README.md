@@ -22,6 +22,13 @@ terminal job status to stderr. Polling has a three-second total budget. The HTTP
 routes requests to the ephemeral loopback listener with a synthetic credential and
 disables proxies. The program takes no external service URL.
 
+If a returned result file fails to download or decode, the CLI still attempts every
+distinct returned file ID once and exits 1. Stderr identifies the failed file and
+includes the HTTP error or JSONL line diagnosis. Rows from fully decoded siblings
+are reported on stderr with a `provisional` prefix: an unreadable file could contain
+the same custom ID. Stdout stays empty, and missing IDs are reported only after
+all returned files decode. A malformed file contributes no rows.
+
 ## Verify offline
 
 With the dependencies cached, run the CLI tests on Linux in a fresh network namespace

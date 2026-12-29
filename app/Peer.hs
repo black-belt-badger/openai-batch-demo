@@ -14,6 +14,7 @@ import Network.Wai.Handler.Warp (testWithApplication)
 import Network.Wai.Parse (FileInfo(..), lbsBackEnd, parseRequestBody)
 import OpenAI.Batch.Client (Client, newClientWithManager)
 import Paths_openai_batch_demo (getDataFileName)
+import System.IO.Error (isDoesNotExistError, tryIOError)
 import System.IO (hPutStrLn, stderr)
 
 data Scenario = Completed | Expired | InvalidIds deriving Eq
@@ -39,8 +40,12 @@ withPeer scenario action = do
             replyJob state files = do
               T.hPutStrLn stderr ("peer status " <> state)
               respond (job state files)
-            content name = fixture name >>= respond . W.responseLBS status200
-              [(hContentType,"application/octet-stream")] . L.fromStrict
+            content name = do
+              result <- tryIOError (fixture name)
+              case result of
+                Right bytes -> respond (W.responseLBS status200 [(hContentType,"application/octet-stream")] (L.fromStrict bytes))
+                Left err | isDoesNotExistError err -> respond (W.responseLBS status404 [("x-request-id","req-file")] "")
+                         | otherwise -> ioError err
         case (W.requestMethod req, W.pathInfo req) of
           ("POST",["v1","files"]) -> do
             (params,files) <- parseRequestBody lbsBackEnd req
