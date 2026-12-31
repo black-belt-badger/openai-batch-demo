@@ -46,8 +46,55 @@ stderr (including the ordered request trace), and exit status under an eight-sec
 
 ## Dependency and fixture provenance
 
-The Stack lockfile resolves Batch Client `907c637fb5821283e615ac1b5963bf40ea64bda4`,
-Batch API `07131be26743432400d5ae3cfd5166606bfea2e4`, and Responses API
-`1219d52d39a02a5f7f91969345c560e2e65cdbac` on LTS 24.67. The two input rows and the
-green success and blue expiry records come from the pinned Batch API's
-[offline fixtures](https://github.com/black-belt-badger/openai-batch-api/tree/07131be26743432400d5ae3cfd5166606bfea2e4/test/fixtures).
+The Stack lockfile resolves Batch Client `0831253bde002f9d5f1c627682621db121c4ca6d`,
+Batch API `7e29e8c6c2d16728a577c387000bae550e3a2c48`, and Responses API
+`cd2193565f5e5a65803978e956c91f1580c418f4` on LTS 24.67. All three are version
+`0.2.0.0`. Stack enables warnings as errors for the demo. Cabal builds use
+`-Wall` by default and enable `-Werror` with `-fstrict`. The two input rows
+and the green success and blue expiry records come from the Batch API's
+[offline fixtures](https://github.com/black-belt-badger/openai-batch-api/tree/7e29e8c6c2d16728a577c387000bae550e3a2c48/test/fixtures).
+
+## Verify and install the source archive
+
+The demo is a source walkthrough and a downstream release check. The proposed
+Hackage release set starts with the libraries. [Publication decision](https://github.com/black-belt-badger/openai-responses-api/issues/114)
+
+Use GHC 9.10.3 and a cached Cabal index. Set `release_dir` to a new absolute
+directory outside the checkout, then run `cabal check` and
+`cabal sdist --output-directory "$release_dir"`. Unpack the demo archive in
+that directory and place the accepted dependency tarballs alongside it.
+
+| Dependency archive | SHA-256 |
+| --- | --- |
+| `openai-responses-api-0.2.0.0.tar.gz` | `504f287e4489fd6388d0e899a7b739d4b7a7ba16611be72691e82970652a0e52` |
+| `openai-batch-api-0.2.0.0.tar.gz` | `a3c8390412b59e7ac2e1180cce94df2efe33482edcba2e9cc04a245c9b73cdf4` |
+| `openai-batch-client-0.2.0.0.tar.gz` | `4b2c55c4f5bed2a45891ffc4435e6834bb6484096ac487f541bd53af1b9baf69` |
+
+Verify the archive hashes and create `cabal.project` in the release directory.
+
+```cabal
+packages: openai-batch-demo-0.2.0.0/
+          openai-batch-api-0.2.0.0.tar.gz
+          openai-batch-client-0.2.0.0.tar.gz
+          openai-responses-api-0.2.0.0.tar.gz
+```
+
+From that directory, use `cabal build --only-download openai-batch-demo:test:offline-cli`
+to stage any missing third-party packages. Then test and install with loopback
+as the only network. The installed binary resolves the packaged JSONL itself.
+
+```sh
+env -u OPENAI_API_KEY -u OPENAI_RUN_LIVE -u HSPEC_OPTIONS unshare -Urn sh -ec '
+  ip link set lo up
+  cabal test openai-batch-demo:test:offline-cli --test-show-details=direct
+  cabal install openai-batch-demo:exe:batch-demo --install-method=copy --installdir "$PWD/bin"
+  mkdir -p run
+  cd run
+  ../bin/batch-demo completed
+'
+```
+
+Use the same installed executable for `expired` and `invalid-ids`. Compare
+the output and exit statuses with the examples above. The tests also check
+malformed and missing result files using temporary copies of the packaged
+fixtures.
