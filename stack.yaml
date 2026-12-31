@@ -4,8 +4,11 @@ packages:
   - .
 extra-deps:
   - git: https://github.com/black-belt-badger/openai-batch-api.git
-    commit: 07131be26743432400d5ae3cfd5166606bfea2e4
+    commit: 7e29e8c6c2d16728a577c387000bae550e3a2c48
   - git: https://github.com/black-belt-badger/openai-responses-api.git
-    commit: 1219d52d39a02a5f7f91969345c560e2e65cdbac
+    commit: cd2193565f5e5a65803978e956c91f1580c418f4
   - git: https://github.com/black-belt-badger/openai-batch-client.git
-    commit: 907c637fb5821283e615ac1b5963bf40ea64bda4
+    commit: 0831253bde002f9d5f1c627682621db121c4ca6d
+flags:
+  openai-batch-demo:
+    strict: true
