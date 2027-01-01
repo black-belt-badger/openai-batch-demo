@@ -22,6 +22,11 @@ terminal job status to stderr. Polling has a three-second total budget. The HTTP
 routes requests to the ephemeral loopback listener with a synthetic credential and
 disables proxies. The program takes no external service URL.
 
+For an HTTP-successful row, only an explicit `completed` response status
+qualifies for `ok`. Other response statuses produce a diagnostic with the
+custom ID and a status label on stderr and cause exit 1. Completed siblings
+still appear in input order.
+
 If a returned result file fails to download or decode, the CLI still attempts every
 distinct returned file ID once and exits 1. Stderr identifies the failed file and
 includes the HTTP error or JSONL line diagnosis. Rows from fully decoded siblings
