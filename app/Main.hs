@@ -65,11 +65,20 @@ readResultFile client file@(B.FileId name) = do
 
 printRow :: Bool -> J.CustomId -> J.Result -> IO Bool
 printRow complete (J.CustomId key) outcome = case outcome of
-  J.Success _ _ response -> emit True ("ok " <> R.responseId response)
+  J.Success _ _ response -> case R.responseStatus response of
+    R.Present R.ResponseStatusCompleted -> emit True ("ok " <> R.responseId response)
+    R.Present R.ResponseStatusIncomplete -> responseError "incomplete"
+    R.Present R.ResponseStatusFailed -> responseError "failed"
+    R.Present R.ResponseStatusCancelled -> responseError "cancelled"
+    R.Present R.ResponseStatusQueued -> responseError "queued"
+    R.Present R.ResponseStatusInProgress -> responseError "in_progress"
+    R.Present (R.ResponseStatusUnknown _) -> responseError "unknown"
+    R.Omitted -> responseError "missing"
   J.RequestFailure code message -> emit False ("error " <> code <> " " <> message)
   J.HttpFailure status rid body -> emit False
     ("error " <> T.pack (show status) <> " " <> rid <> " " <> T.pack (show body))
   where
+    responseError status = emit False ("error response status " <> status)
     emit success detail = do
       let line = key <> " " <> detail
       if not complete then T.hPutStrLn stderr ("provisional " <> line)
